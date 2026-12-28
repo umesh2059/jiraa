@@ -1,5 +1,11 @@
 # Troubleshooting Notes
 
+> **Note (2026-12-28):** the project is now split into `backend/` (Express, port 5000) and
+> `frontend/` (Next.js, port 3000); see README.md. In the notes below, files have moved:
+> `lib/api.js` → `backend/src/lib/http.js` + `access.js`, `app/api/.../route.js` → `backend/src/routes/*.routes.js`,
+> `prisma/` → `backend/prisma/`, `.env` → `backend/.env`, pages → `frontend/app/`.
+> Prisma commands now run inside `backend/` (or with `npm run db:push` from the root).
+
 ## 1. Sign up shows "Something went wrong on the server"
 
 **Date fixed:** 2026-12-24
@@ -148,3 +154,55 @@ Make sure you are looking at the same **branch** and **database** (`neondb`) tha
 | `P1002` | The database server was reached but timed out |
 | `P2002` | Unique constraint failed (e.g. the same email twice) |
 | `P2021` | Table does not exist (you need to run `prisma db push`) — this was problem #1 |
+
+---
+
+## 3. Counting users in the database shows nothing
+
+**Date checked:** 2026-12-25. The users **were** in the database. The query was wrong.
+
+In Postgres, `user` without quotes is a **built-in keyword**. It returns the current
+database login (e.g. `neondb_owner`), not your table. Prisma names the table
+`User` with a capital U, so you must use **double quotes**:
+
+```sql
+SELECT * FROM user;          -- WRONG: shows the DB login name
+SELECT * FROM "User";        -- RIGHT: shows your registered users
+SELECT COUNT(*) FROM "User";
+```
+The same applies to every Prisma table: `"Project"`, `"ProjectMember"`, `"Issue"`, …
+The easiest option is `npx prisma studio`, where you just click a table.
+
+---
+
+## 4. "Add member" in Project settings looks like it does nothing
+
+**Date fixed:** 2026-12-27
+
+### How adding a member works
+- It happens in **Project → Settings → People**. Only the project **lead** or an **Admin** sees the form.
+- You add people **by email**, and **that person must already have an account** (they sign up first).
+  You can't invite someone who hasn't registered yet.
+- The data is saved in the **`ProjectMember`** table (one row per user per project).
+  This table **links** `User` and `Project`; that's why a new user doesn't show up in
+  a project until someone adds them.
+- **You don't need to do anything in the database.** The app creates the rows itself.
+
+### What was wrong
+The API was tested end to end and works (`201` on success, and
+`404 "No user with that email. Ask them to sign up first."` for an unknown email).
+
+The problem was on the **page**: the success and error messages were shown only at the **top**
+of the Settings page, above the "Details" form. The People section is further
+down, so after clicking **Add** you saw no feedback, and it looked like nothing happened.
+
+### The fix
+In `app/projects/[key]/settings/page.js`, the `run()` helper now takes a
+`section` argument (`'top'` or `'people'`). The add and remove member actions pass `'people'`,
+so their message shows **inside the People section**, right where you clicked.
+
+### Checklist if a member still doesn't show up
+1. Has that person **signed up**? Check with `SELECT email FROM "User";`
+2. Is the email typed **exactly** the same? (spelling, e.g. `taxiii@gmail.com`)
+3. Are **you** the project lead or an Admin? If not, you won't see the Add form.
+4. The new member must **log in with their own account** to see the project in their list.
