@@ -1,0 +1,17 @@
+{
+  "name": "jira-clone-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Next.js UI for the Jira clone. Runs on port 3000 and forwards /api/* to the backend on port 5000.",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000"
+  },
+  "dependencies": {
+    "jose": "^5.9.6",
+    "next": "^15.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
