@@ -35,6 +35,7 @@ function ProjectShell({ children }) {
 
   const base = `/projects/${project.key}`;
   const links = [
+    { href: `${base}/summary`, label: 'Summary', icon: 'summary' },
     { href: `${base}/board`, label: 'Board', icon: 'board' },
     { href: `${base}/backlog`, label: 'Backlog', icon: 'backlog' },
     { href: `${base}/issues`, label: 'Issues', icon: 'issues' },

@@ -70,12 +70,13 @@ export function CloseIcon() {
 
 export function NavIcon({ name }) {
   const paths = {
+    summary: 'M2 9h3v5H2zM6.5 2h3v12h-3zM11 6h3v8h-3z',
     board: 'M2 3h3.5v10H2zM6.5 3H10v7H6.5zM11 3h3.5v5H11z',
     backlog: 'M2 3h12v2H2zM2 7h12v2H2zM2 11h12v2H2z',
     issues: 'M3 2h10v12H3zM5.5 5h5M5.5 8h5M5.5 11h3',
     settings: 'M8 5.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5L13 13M3 13l1.5-1.5M11.5 4.5L13 3',
   };
-  const filled = name === 'board' || name === 'backlog';
+  const filled = name === 'summary' || name === 'board' || name === 'backlog';
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill={filled ? 'currentColor' : 'none'} stroke={filled ? 'none' : 'currentColor'} strokeWidth="1.5" strokeLinecap="round">
       <path d={paths[name]} />

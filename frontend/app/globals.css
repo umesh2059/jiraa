@@ -260,6 +260,33 @@ h3 { font-size: 16px; font-weight: 600; }
 .link-btn { background: none; border: none; padding: 0; color: var(--text-muted); font: inherit; font-size: 12px; cursor: pointer; font-weight: 600; margin-right: 10px; }
 .link-btn:hover { text-decoration: underline; color: var(--text); }
 
+/* ---------- Summary ---------- */
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.stat-tile { border: 1px solid var(--border); border-radius: 6px; padding: 16px 20px; }
+.stat-label { font-weight: 600; color: var(--text-subtle); }
+.stat-value { font-size: 32px; font-weight: 600; line-height: 1.3; }
+.sprint-progress-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.meter { height: 8px; border-radius: 4px; background: #cce0ff; overflow: hidden; }
+.meter-fill { height: 100%; border-radius: 4px; background: var(--blue); }
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 20px; }
+.summary-grid .card-panel { margin-bottom: 0; min-width: 0; }
+.bar-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.bar-row { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 6px; margin: 0 -6px; border-radius: var(--radius); }
+.bar-row:hover { background: var(--bg-hover); }
+.bar-label { width: 130px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+.bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-plot { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.bar { flex-shrink: 0; height: 16px; min-width: 4px; background: var(--blue); border-radius: 0 4px 4px 0; }
+.bar-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+.recent-list { margin-top: 12px; }
+.recent-item {
+  display: flex; align-items: center; gap: 10px; width: calc(100% + 12px); height: 36px; padding: 0 6px; margin: 0 -6px;
+  border: none; border-radius: var(--radius); background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer;
+}
+.recent-item:hover { background: var(--bg-hover); }
+.recent-item .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-item .small { white-space: nowrap; }
+
 /* ---------- Projects list ---------- */
 .card-panel { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 20px; margin-bottom: 20px; }
 .empty-state { text-align: center; padding: 60px 20px; }
