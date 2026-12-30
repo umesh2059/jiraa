@@ -12,7 +12,9 @@ A project-tracking app inspired by Jira, split into two separate apps:
 - **Accounts**: sign up, log in and log out (JWT stored in an httpOnly cookie)
 - **Projects**: create projects with a key (e.g. `WEB`), edit their details, add or remove members, delete projects
 - **Summary**: project progress, active sprint, issues by status, priority and assignee, and recent updates
-- **Board**: Kanban board (To Do, In Progress, In Review, Done) with drag and drop
+- **Kanban board**: all open work in To Do, In Progress, In Review and Done columns, with drag and drop, swimlanes (group by assignee or priority) and column limits (saved in your browser)
+- **Sprint board**: the same columns, showing only the active sprint
+- **Assigning**: click the avatar on any board card, or use the Assignee field in an issue. Add people first in Project settings → People
 - **Backlog and sprints**: create, start and complete sprints; drag issues between the backlog and sprints
 - **Issues**: Task, Bug, Story and Epic types, priorities, story points, assignee and auto-numbered keys (`WEB-12`)
 - **Issue detail**: edit any field in place; add, edit and delete comments
@@ -123,7 +125,7 @@ jira/
     ├── .env.local            BACKEND_URL, JWT_SECRET  (not in git)
     ├── next.config.mjs       Forwards /api/* to the backend
     ├── middleware.js         Logged out → /login; logged in → /projects
-    ├── app/                  Pages: login, register, projects, summary, board, backlog, issues, settings
+    ├── app/                  Pages: login, register, projects, summary, kanban, board, backlog, issues, settings
     ├── components/           UI pieces: modals, avatars, icons, filters, ProjectContext
     └── lib/
         ├── client.js         api() helper that calls fetch('/api/...')
