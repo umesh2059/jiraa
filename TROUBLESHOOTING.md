@@ -206,3 +206,67 @@ so their message shows **inside the People section**, right where you clicked.
 2. Is the email typed **exactly** the same? (spelling, e.g. `taxiii@gmail.com`)
 3. Are **you** the project lead or an Admin? If not, you won't see the Add form.
 4. The new member must **log in with their own account** to see the project in their list.
+
+---
+
+## 5. "Cannot read properties of undefined (reading 'call')" from webpack.js
+
+**Date:** 2026-12-31
+
+### Symptom
+```
+Uncaught TypeError: Cannot read properties of undefined (reading 'call')
+    at options.factory (webpack.js:704:31)
+    at __webpack_require__ (webpack.js:29:33)
+```
+Every line points to `webpack.js`, and none points to a file in `app/` or `components/`.
+
+### How it works
+1. The browser can't use your source files directly, so Next.js uses a tool called **webpack** to
+   turn them into bundles of JavaScript.
+2. In a bundle, every file (`Board.js`, `Avatar.js`, ...) becomes a **module**: a function stored in a
+   big list under an id.
+3. When your code says `import Avatar from './Avatar'`, the browser really runs
+   `__webpack_require__(id)`. Simplified, that does:
+   ```js
+   const factory = modules[id];   // find the function for this file
+   factory.call(...);             // run it
+   ```
+4. If the id is **not in the list**, `factory` is `undefined`, and `undefined.call` gives this error.
+
+So the message means: "I was told to load a file, but that file isn't in the bundles I have."
+
+It is the same mistake as this in normal JavaScript:
+```js
+const user = undefined;
+user.name;   // TypeError: Cannot read properties of undefined (reading 'name')
+```
+
+### Most likely cause: old and new bundles got mixed
+Next.js saves its bundles in the **`frontend/.next`** folder so that it starts faster next time.
+The browser can also hold on to older bundles. If one part is old and another is new, the ids don't match.
+
+This happened right after files were added and moved (`Board.js`, `AssigneePicker.js`, the `kanban` page),
+and `npm run build` and `npm run dev` had both used the same `.next` folder.
+The error did not come back when the pages were opened again in a fresh browser, and the imports are
+correct, so no app code was changed. That fits an outdated cache, but it can't be proved afterwards.
+
+### The fix
+1. Stop the app: `Ctrl+C` in its terminal.
+2. Run `npm run dev:clean` in the root folder. It deletes `frontend/.next` and starts the app.
+   This is safe: `.next` only holds generated files, and Next.js creates it again.
+3. Press `Ctrl+Shift+R` in the browser, so it doesn't reuse old files.
+
+### How to avoid it
+- Don't run `npm run build` while `npm run dev` is running. They share the `.next` folder.
+- After adding, moving or renaming many files, or changing packages, restart the app.
+
+### If it still happens after the fix
+Then it is probably a real code problem. Check these:
+- An import with the wrong name or path, or the wrong capital letters (`./avatar` instead of `./Avatar`).
+- Two files that import each other (a "circular import").
+- A broken install: delete `frontend/node_modules` and run `npm run install:all`.
+
+### How to read an error like this
+Look at the file names under the message. If they are **your** files, start at that line.
+If they are only `webpack.js` or `node_modules`, try a clean restart first.
