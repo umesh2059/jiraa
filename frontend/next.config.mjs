@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js';
 
 // Where the backend API runs. Change it in .env.local (or your hosting settings).
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:5000';
@@ -18,4 +19,8 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+// "npm run dev" and "npm run build" save their files in different folders, so their bundles never get mixed
+// (see TROUBLESHOOTING.md, section 5).
+export default function config(phase) {
+  return { ...nextConfig, distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next' };
+}

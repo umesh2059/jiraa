@@ -243,7 +243,7 @@ user.name;   // TypeError: Cannot read properties of undefined (reading 'name')
 ```
 
 ### Most likely cause: old and new bundles got mixed
-Next.js saves its bundles in the **`frontend/.next`** folder so that it starts faster next time.
+Next.js saved its bundles in the **`frontend/.next`** folder so that it starts faster next time.
 The browser can also hold on to older bundles. If one part is old and another is new, the ids don't match.
 
 This happened right after files were added and moved (`Board.js`, `AssigneePicker.js`, the `kanban` page),
@@ -252,16 +252,31 @@ The error did not come back when the pages were opened again in a fresh browser,
 correct, so no app code was changed. That fits an outdated cache, but it can't be proved afterwards.
 
 ### The fix
-1. Stop the app: `Ctrl+C` in its terminal.
-2. Run `npm run dev:clean` in the root folder. It deletes `frontend/.next` and starts the app.
-   This is safe: `.next` only holds generated files, and Next.js creates it again.
-3. Press `Ctrl+Shift+R` in the browser, so it doesn't reuse old files.
+The error came back once, after a normal `npm run dev`. The old cache was still there: `.next` held
+bundles from an earlier production build next to the development ones.
 
-### How to avoid it
-- Don't run `npm run build` while `npm run dev` is running. They share the `.next` folder.
-- After adding, moving or renaming many files, or changing packages, restart the app.
+So `frontend/next.config.mjs` now gives each command its own folder:
 
-### If it still happens after the fix
+| Command | Folder |
+|---|---|
+| `npm run dev` | `frontend/.next-dev` |
+| `npm run build` and `npm start` | `frontend/.next` |
+
+```js
+export default function config(phase) {
+  return { ...nextConfig, distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next' };
+}
+```
+Next.js calls this function when it starts and passes in the **phase** (what it is doing now: developing,
+building, ...). `distDir` is the folder where it saves the bundles. The two can no longer mix, and both
+folders are in `.gitignore`.
+
+### If you see it again
+1. Press `Ctrl+Shift+R` in the browser, so it doesn't reuse old files.
+2. Still there? Stop the app with `Ctrl+C` and run `npm run dev:clean` in the root folder. It deletes both
+   folders and starts the app. This is safe: they only hold generated files.
+
+### If it still happens after that
 Then it is probably a real code problem. Check these:
 - An import with the wrong name or path, or the wrong capital letters (`./avatar` instead of `./Avatar`).
 - Two files that import each other (a "circular import").

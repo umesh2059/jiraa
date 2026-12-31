@@ -88,7 +88,7 @@ Browser ──► http://localhost:3000  (frontend, Next.js)
 |---|---|
 | `npm run install:all` | Install everything |
 | `npm run dev` | Start backend (5000) and frontend (3000) together |
-| `npm run dev:clean` | Delete the frontend cache (`frontend/.next`), then start both. Stop the running app first |
+| `npm run dev:clean` | Delete the frontend cache (`.next-dev` and `.next`), then start both. Stop the running app first |
 | `npm run dev:backend` / `npm run dev:frontend` | Start just one of them |
 | `npm run db:push` | Apply `backend/prisma/schema.prisma` to the database |
 | `npm run db:seed` | Add the demo data |
